@@ -1,0 +1,84 @@
+name: ClaudeCodeUsageMonitor
+
+options:
+  bundleIdPrefix: dev.ansgar
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+  groupSortPosition: top
+  xcodeVersion: "15.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    ENABLE_HARDENED_RUNTIME: NO
+    CODE_SIGN_STYLE: Automatic
+    CODE_SIGN_IDENTITY: "-"
+    DEVELOPMENT_TEAM: ""
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    GENERATE_INFOPLIST_FILE: YES
+
+targets:
+  ClaudeCodeUsageMonitor:
+    type: application
+    platform: macOS
+    deploymentTarget: "14.0"
+    sources:
+      - path: ClaudeCodeUsageMonitor
+    info:
+      path: ClaudeCodeUsageMonitor/Info.plist
+      properties:
+        LSUIElement: true
+        CFBundleDisplayName: Claude Code Usage
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        NSHumanReadableCopyright: "Copyright © 2026 Ansgar Simon."
+        LSMinimumSystemVersion: "14.0"
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.ansgar.ClaudeCodeUsageMonitor
+        INFOPLIST_KEY_LSUIElement: YES
+        INFOPLIST_KEY_NSHumanReadableCopyright: "Copyright © 2026 Ansgar Simon."
+        ENABLE_HARDENED_RUNTIME: NO
+        CODE_SIGN_ENTITLEMENTS: ""
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+    dependencies:
+      - sdk: Security.framework
+      - sdk: ServiceManagement.framework
+
+  ClaudeCodeUsageMonitorTests:
+    type: bundle.unit-test
+    platform: macOS
+    deploymentTarget: "14.0"
+    sources:
+      - path: ClaudeCodeUsageMonitorTests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.ansgar.ClaudeCodeUsageMonitorTests
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: ClaudeCodeUsageMonitor
+
+schemes:
+  ClaudeCodeUsageMonitor:
+    build:
+      targets:
+        ClaudeCodeUsageMonitor: all
+        ClaudeCodeUsageMonitorTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - ClaudeCodeUsageMonitorTests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release

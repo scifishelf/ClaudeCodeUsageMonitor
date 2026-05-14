@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+
+# Xcode
+*.xcuserstate
+xcuserdata/
+DerivedData/
+build/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+
+# SwiftPM
+.build/
+.swiftpm/
+Package.resolved
+
+# XcodeGen artifact — the .xcodeproj is regenerated from project.yml
+ClaudeCodeUsageMonitor.xcodeproj/
+
+# IDE
+.vscode/
+.idea/
+
+# misc
+*.log
+*.tmp
