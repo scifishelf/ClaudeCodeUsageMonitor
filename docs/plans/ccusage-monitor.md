@@ -23,7 +23,7 @@ Im Verzeichnis `/Users/ansgar.simon/Desktop/coding/ClaudeCodeUsageMonitor/` lieg
 | # | Phase | Status |
 |---|---|---|
 | 0 | Repo- & Projekt-Setup (XcodeGen, Skeleton) | ✅ done — Scaffold liegt; `xcodebuild`-Verifikation steht aus, weil Xcode (nicht nur CLT) installiert werden muss. |
-| 1 | MenuBarExtra-Skeleton, Dummy-Label, Quit | ⬜ todo |
+| 1 | MenuBarExtra-Skeleton, Dummy-Label, Quit | ✅ done — PopoverView + MenuBarLabel angelegt, App-Datei verdrahtet, `swiftc -parse` grün, `xcodegen` idempotent; Build-Verifikation via `xcodebuild` weiterhin blockiert durch fehlendes Xcode (CLT only). |
 | 2 | Models + UsageAPIService + Unit-Tests | ⬜ todo |
 | 3 | KeychainService (`SecItemCopyMatching`) | ⬜ todo |
 | 4 | ViewModel + Auto-Refresh-Timer + Backoff | ⬜ todo |
