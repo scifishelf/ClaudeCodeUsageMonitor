@@ -2,7 +2,7 @@
 
 **Phase:** 5 (Popover-UI gegen ViewModel binden, ProgressRow, MenuBarLabel-Final)
 **Datum:** 2026-05-14
-**Commit:** <wird im Phase-Ende-Commit nachgetragen>
+**Commit:** ee6a2623da00b0935fd6af6773fb8631f718215e
 
 ## Diff-Zusammenfassung
 
