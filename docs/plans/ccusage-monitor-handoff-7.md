@@ -2,7 +2,7 @@
 
 **Phase:** 7 (Settings-Sheet + Launch-at-Login + README)
 **Datum:** 2026-05-14
-**Commit:** wird unten nach `git commit` eingetragen
+**Commit:** 074e674
 
 ## Diff-Zusammenfassung
 
