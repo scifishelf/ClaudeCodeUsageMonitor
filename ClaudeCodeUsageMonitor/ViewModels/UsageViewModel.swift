@@ -47,10 +47,15 @@ final class UsageViewModel {
 
     // MARK: - Dependencies
 
-    private let api: UsageAPIServicing
-    private let keychain: KeychainReading
-    private let now: @MainActor () -> Date
-    private let sleep: @Sendable (TimeInterval) async throws -> Void
+    /// Storage `nonisolated`, weil das ViewModel `@MainActor` ist — die Sendable
+    /// Dependencies werden im (nonisolated) Initializer geschrieben und danach nur
+    /// gelesen. `now` ist `@Sendable () -> Date` statt `@MainActor`, damit die
+    /// Schreibzuweisung in einem nonisolated init nicht die Swift-6-Strict-Isolation
+    /// verletzt — der Lesepfad lebt ohnehin im `@MainActor`-Kontext.
+    private nonisolated let api: UsageAPIServicing
+    private nonisolated let keychain: KeychainReading
+    private nonisolated let now: @Sendable () -> Date
+    private nonisolated let sleep: @Sendable (TimeInterval) async throws -> Void
 
     // MARK: - Refresh-Konfiguration (PRD §3.4)
 
@@ -68,10 +73,13 @@ final class UsageViewModel {
 
     // MARK: - Init
 
-    init(
+    /// `nonisolated`, damit das ViewModel aus `@State`-Initialisierung der App-Struct
+    /// (nicht garantiert `@MainActor`) konstruiert werden kann. Der Konstruktor speichert
+    /// nur Werte und berührt keinen `@MainActor`-State — sicher außerhalb der Isolation.
+    nonisolated init(
         api: UsageAPIServicing,
         keychain: KeychainReading,
-        now: @escaping @MainActor () -> Date = Date.init,
+        now: @escaping @Sendable () -> Date = { Date() },
         sleep: @escaping @Sendable (TimeInterval) async throws -> Void = { interval in
             try await Task.sleep(nanoseconds: UInt64(max(0, interval) * 1_000_000_000))
         }
