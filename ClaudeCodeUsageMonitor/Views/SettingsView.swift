@@ -11,8 +11,7 @@ struct SettingsView: View {
 
     private static let infoText = "Diese App liest Usage-Daten aus dem inoffiziellen Claude-Code-API-Endpoint. Der Endpoint ist nicht dokumentiert und kann sich jederzeit ändern."
 
-    /// Platzhalter — beim Veröffentlichen auf das tatsächliche Repository setzen.
-    private static let repoURL = URL(string: "https://github.com/ansgarsimon/ClaudeCodeUsageMonitor")!
+    private static let repoURL = URL(string: "https://github.com/scifishelf/ClaudeCodeUsageMonitor")!
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {

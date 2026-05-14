@@ -23,7 +23,7 @@ Die App speichert keine Daten, sendet keine Telemetrie und nutzt ausschließlich
 
 ```bash
 # 1. Repository klonen
-git clone <repo-url>
+git clone git@github.com:scifishelf/ClaudeCodeUsageMonitor.git
 cd ClaudeCodeUsageMonitor
 
 # 2. XcodeGen installieren (falls noch nicht vorhanden)
