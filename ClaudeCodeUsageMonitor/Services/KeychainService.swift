@@ -39,7 +39,11 @@ enum KeychainPayloadParser {
     }
 }
 
-struct KeychainService {
+protocol KeychainReading: Sendable {
+    func readAccessToken() throws -> String
+}
+
+struct KeychainService: KeychainReading {
     static let serviceName = "Claude Code-credentials"
 
     /// Liest das OAuth-Payload bei jedem Aufruf frisch aus dem Keychain

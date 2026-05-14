@@ -23,7 +23,11 @@ enum UsageAPIError: Error, Equatable {
     }
 }
 
-struct UsageAPIService {
+protocol UsageAPIServicing: Sendable {
+    func fetchUsageLimits(token: String) async throws -> UsageLimits
+}
+
+struct UsageAPIService: UsageAPIServicing {
     let session: URLSession
     let decoder: JSONDecoder
 
