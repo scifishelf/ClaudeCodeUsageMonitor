@@ -57,7 +57,7 @@ struct PopoverView: View {
         } else {
             switch viewModel.state {
             case .error(let kind):
-                ErrorPlaceholder(kind: kind) {
+                ErrorCard(kind: kind, nextRetryAt: viewModel.nextRetryAt) {
                     Task { await viewModel.refreshNow() }
                 }
             default:
@@ -85,7 +85,7 @@ struct PopoverView: View {
             )
 
             if case .error(let kind) = viewModel.state {
-                ErrorBanner(kind: kind)
+                ErrorBanner(kind: kind, nextRetryAt: viewModel.nextRetryAt)
             }
         }
         .padding(.horizontal, 14)
@@ -95,12 +95,15 @@ struct PopoverView: View {
     // MARK: - Footer
 
     private var footer: some View {
-        HStack(alignment: .firstTextBaseline) {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
             TimelineView(.periodic(from: .now, by: 1)) { ctx in
                 Text("Zuletzt aktualisiert: \(UsageFormatting.lastUpdatedRelative(viewModel.lastUpdated, now: ctx.date))")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
+            }
+            if showOfflineBadge {
+                OfflineBadge()
             }
             Spacer()
             Button("Beenden") { NSApp.terminate(nil) }
@@ -117,9 +120,18 @@ struct PopoverView: View {
         if case .loading = viewModel.state { return true }
         return false
     }
+
+    /// Offline-Indikator: nur wenn ein last-good-Wert existiert UND der aktuelle Fehler
+    /// netzbezogen ist (`.network`). Bei `.rateLimited`/`.server` etc. ist die Verbindung
+    /// intakt — das fällt nicht unter „offline" laut PRD §5.
+    private var showOfflineBadge: Bool {
+        guard viewModel.limits != nil else { return false }
+        if case .error(.network) = viewModel.state { return true }
+        return false
+    }
 }
 
-// MARK: - Placeholder Subviews
+// MARK: - Placeholder Subview
 
 private struct LoadingPlaceholder: View {
     var body: some View {
@@ -132,77 +144,6 @@ private struct LoadingPlaceholder: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 14)
         .padding(.vertical, 18)
-    }
-}
-
-private struct ErrorPlaceholder: View {
-    let kind: UsageErrorKind
-    let retry: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top, spacing: 8) {
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.orange)
-                    .imageScale(.large)
-                Text(usageErrorMessage(for: kind))
-                    .font(.subheadline)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Button("Erneut versuchen", action: retry)
-                .buttonStyle(.bordered)
-                .controlSize(.small)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 14)
-    }
-}
-
-private struct ErrorBanner: View {
-    let kind: UsageErrorKind
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "exclamationmark.triangle")
-                .foregroundStyle(.orange)
-            Text(usageErrorMessage(for: kind))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-}
-
-/// Phase-5-Minimal-Mapping. Phase 6 baut die spezifischen Cases (Schlüsselbund-Button,
-/// "offline"-Footer, exakte Retry-Countdowns) explizit aus.
-private func usageErrorMessage(for kind: UsageErrorKind) -> String {
-    switch kind {
-    case .keychainNotFound:
-        return "Claude Code-Credentials nicht gefunden. Bitte Claude Code starten und einloggen."
-    case .keychainAccessDenied:
-        return "Keychain-Zugriff verweigert. Bitte in der Schlüsselbundverwaltung erlauben."
-    case .keychainMalformed(let m):
-        return "Keychain-Eintrag konnte nicht gelesen werden: \(m)"
-    case .keychainOSStatus(let s):
-        return "Keychain-Fehler (Status \(s))."
-    case .unauthorized:
-        return "Token abgelaufen. Bitte Claude Code im Terminal starten — danach erneut versuchen."
-    case .forbidden:
-        return "Zugriff verweigert (403)."
-    case .rateLimited(let retry):
-        if let retry { return "API-Rate-Limit. Nächster Versuch in ca. \(Int(retry))s." }
-        return "API-Rate-Limit aktiv — Backoff läuft."
-    case .server(let s):
-        return "Server-Fehler (\(s)) — neuer Versuch im Backoff."
-    case .unexpectedStatus(let s):
-        return "Unerwarteter HTTP-Status \(s)."
-    case .decoding(let m):
-        return "Antwort konnte nicht gelesen werden: \(m)"
-    case .network(let m):
-        return "Netzwerkfehler: \(m)"
     }
 }
 
