@@ -2,7 +2,7 @@
 
 **Phase:** 6 (Error-State-Polish, alle PRD §5 Cases)
 **Datum:** 2026-05-14
-**Commit:** <wird nach Phase-Commit nachgetragen>
+**Commit:** 4845ced6649ef32381cd84710f49cde0e0163d4b
 
 ## Diff-Zusammenfassung
 
