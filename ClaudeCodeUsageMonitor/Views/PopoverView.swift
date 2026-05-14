@@ -3,6 +3,9 @@ import SwiftUI
 struct PopoverView: View {
     let viewModel: UsageViewModel
 
+    @AppStorage("showOpus") private var showOpus: Bool = true
+    @State private var showingSettings: Bool = false
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
@@ -13,6 +16,9 @@ struct PopoverView: View {
         }
         .frame(width: 320)
         .padding(.vertical, 8)
+        .sheet(isPresented: $showingSettings) {
+            SettingsView()
+        }
     }
 
     // MARK: - Header
@@ -36,13 +42,12 @@ struct PopoverView: View {
             .help("Jetzt aktualisieren")
 
             Button {
-                // Phase 7: Settings-Sheet
+                showingSettings = true
             } label: {
                 Image(systemName: "gearshape")
             }
             .buttonStyle(.borderless)
-            .disabled(true)
-            .help("Einstellungen (folgt in Phase 7)")
+            .help("Einstellungen")
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 6)
@@ -78,11 +83,13 @@ struct PopoverView: View {
                 utilizationPercent: limits.sevenDay.utilization,
                 resetsAt: limits.sevenDay.resetsAt
             )
-            ProgressRow(
-                title: "Wochenlimit (Opus)",
-                utilizationPercent: limits.sevenDayOpus.utilization,
-                resetsAt: limits.sevenDayOpus.resetsAt
-            )
+            if showOpus {
+                ProgressRow(
+                    title: "Wochenlimit (Opus)",
+                    utilizationPercent: limits.sevenDayOpus.utilization,
+                    resetsAt: limits.sevenDayOpus.resetsAt
+                )
+            }
 
             if case .error(let kind) = viewModel.state {
                 ErrorBanner(kind: kind, nextRetryAt: viewModel.nextRetryAt)

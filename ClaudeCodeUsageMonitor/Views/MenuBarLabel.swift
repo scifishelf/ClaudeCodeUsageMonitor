@@ -3,6 +3,8 @@ import SwiftUI
 struct MenuBarLabel: View {
     let viewModel: UsageViewModel
 
+    @AppStorage("showOpus") private var showOpus: Bool = true
+
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: "circle.fill")
@@ -28,10 +30,12 @@ struct MenuBarLabel: View {
     }
 
     private var percentString: String {
-        guard let limits = viewModel.limits else { return "--% · --% · --%" }
+        guard let limits = viewModel.limits else {
+            return showOpus ? "--% · --% · --%" : "--% · --%"
+        }
         let five = format(limits.fiveHour.utilization)
         let seven = format(limits.sevenDay.utilization)
-        if limits.sevenDayOpus.resetsAt == nil {
+        if !opusVisible(in: limits) {
             return "\(five) · \(seven)"
         }
         let opus = format(limits.sevenDayOpus.utilization)
@@ -39,13 +43,18 @@ struct MenuBarLabel: View {
     }
 
     /// Opus wird beim Max-Vergleich nur berücksichtigt, wenn er auch angezeigt wird
-    /// (`resets_at != nil`) — sonst stört ein „leerer" 0%-Opus die Farbcodierung nicht.
+    /// (Toggle an UND `resets_at != nil`) — sonst stört ein „leerer" 0%-Opus die
+    /// Farbcodierung nicht.
     private func relevantUtilizations(in limits: UsageLimits) -> [Double] {
         var values = [limits.fiveHour.utilization, limits.sevenDay.utilization]
-        if limits.sevenDayOpus.resetsAt != nil {
+        if opusVisible(in: limits) {
             values.append(limits.sevenDayOpus.utilization)
         }
         return values
+    }
+
+    private func opusVisible(in limits: UsageLimits) -> Bool {
+        showOpus && limits.sevenDayOpus.resetsAt != nil
     }
 
     private func format(_ percent: Double) -> String {
