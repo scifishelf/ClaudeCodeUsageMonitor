@@ -2,7 +2,7 @@
 
 **Phase:** 2 (Models + UsageAPIService + Unit-Tests)
 **Datum:** 2026-05-14
-**Commit:** 5c05b06
+**Commit:** 3cc9aa0 (Phase-2-Inhalte; nachgereichter SHA-Eintrag in Folge-Commit)
 
 ## Diff-Zusammenfassung
 - `Services/APIConfig.swift` neu — Single Source of Truth für Endpoint (`https://api.anthropic.com/api/oauth/usage`) und Required Headers (`Authorization`, `anthropic-beta: oauth-2025-04-20`, `Accept`, `User-Agent: claude-code/2.0.x`); Helper `headers(bearerToken:)`.
