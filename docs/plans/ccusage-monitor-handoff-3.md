@@ -2,7 +2,7 @@
 
 **Phase:** 3 (KeychainService + Payload-Parser-Tests)
 **Datum:** 2026-05-14
-**Commit:** wird im Phase-Commit ergänzt
+**Commit:** 6858614 (Phase-3-Inhalte; nachgereichter SHA-Eintrag in Folge-Commit)
 
 ## Diff-Zusammenfassung
 - `Services/KeychainService.swift` neu — drei Bausteine:
