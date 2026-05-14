@@ -2,7 +2,7 @@
 
 **Phase:** 0 (Repo- & Projekt-Setup)
 **Datum:** 2026-05-14
-**Commit:** wird beim Commit ergänzt
+**Commit:** d8a3d38
 
 ## Diff-Zusammenfassung
 - Repo initialisiert (`git init -b main`), `.gitignore` mit Xcode/macOS-Patterns angelegt
