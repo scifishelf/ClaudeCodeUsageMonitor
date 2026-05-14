@@ -2,7 +2,7 @@
 
 **Phase:** 1 (MenuBarExtra-Skeleton)
 **Datum:** 2026-05-14
-**Commit:** <wird nach Commit nachgetragen>
+**Commit:** 2260a54
 
 ## Diff-Zusammenfassung
 - `Views/PopoverView.swift` neu — Header (Refresh/Settings als disabled-Stubs), 3 Dummy-`ProgressView`-Zeilen (5h / 7d / Opus mit hardcoded Werten 6 % / 35 % / 0 %), Footer mit "Zuletzt aktualisiert: vor —" + Quit-Button (`NSApp.terminate(nil)`, ⌘Q)
