@@ -21,10 +21,34 @@ Three metrics at a glance — **5-hour session**, **7-day all-models**, and **7-
 
 1. Go to [**Releases**](https://github.com/scifishelf/ClaudeCodeUsageMonitor/releases)
 2. Download the latest `ClaudeCodeUsageMonitor.zip`
-3. Unzip and drag `Claude Code Usage.app` to your **Applications** folder
-4. Open the app — on first launch, macOS will ask for keychain access. Click **Always Allow**.
+3. Unzip and drag `ClaudeCodeUsageMonitor.app` to your **Applications** folder
 
-> **Note:** The app is ad-hoc signed. On first launch, macOS may block it. Right-click the app and select **Open**, then confirm.
+#### Opening the app for the first time
+
+This app is open-source and ad-hoc signed. It is **not notarized** by Apple (notarization requires a paid Apple Developer Program membership). Because of this, macOS Gatekeeper will block the app on first launch with a message like *"ClaudeCodeUsageMonitor.app cannot be opened because it is from an unidentified developer."*
+
+This is normal and expected for open-source macOS apps distributed outside the App Store. You have two ways to open it:
+
+**Option 1 — Right-click (recommended):**
+
+1. **Right-click** (or Control-click) on `ClaudeCodeUsageMonitor.app` in Finder
+2. Select **"Open"** from the context menu
+3. In the dialog that appears, click **"Open"**
+
+This only needs to be done once. After that, the app opens normally like any other app.
+
+**Option 2 — Terminal:**
+
+```bash
+xattr -cr /Applications/ClaudeCodeUsageMonitor.app
+open /Applications/ClaudeCodeUsageMonitor.app
+```
+
+The `xattr -cr` command removes the quarantine flag that macOS places on downloaded files. This is a [standard macOS mechanism documented by Apple](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac).
+
+#### Keychain access
+
+On first launch, macOS will ask whether the app may access `Claude Code-credentials` in your keychain. Click **"Always Allow"** so the app can read the OAuth token that Claude Code stores there.
 
 ### Option B: Build from Source
 
