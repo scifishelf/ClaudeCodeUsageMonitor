@@ -37,10 +37,10 @@ final class UsageAPIServiceTests: XCTestCase {
 
         XCTAssertEqual(limits.fiveHour.utilization, 6.0)
         XCTAssertEqual(limits.sevenDay.utilization, 35.0)
-        XCTAssertEqual(limits.sevenDayOpus.utilization, 0.0)
+        XCTAssertEqual(limits.sevenDayOpus?.utilization, 0.0)
         XCTAssertNotNil(limits.fiveHour.resetsAt)
         XCTAssertNotNil(limits.sevenDay.resetsAt)
-        XCTAssertNil(limits.sevenDayOpus.resetsAt)
+        XCTAssertNil(limits.sevenDayOpus?.resetsAt)
     }
 
     // MARK: - Opus null resets_at
@@ -51,7 +51,23 @@ final class UsageAPIServiceTests: XCTestCase {
              Self.sampleJSON.data(using: .utf8)!)
         }
         let limits = try await service.fetchUsageLimits(token: "x")
-        XCTAssertNil(limits.sevenDayOpus.resetsAt, "Opus.resets_at must decode as nil when JSON is null")
+        XCTAssertNil(limits.sevenDayOpus?.resetsAt, "Opus.resets_at must decode as nil when JSON is null")
+    }
+
+    func test_fetch_handles_null_seven_day_opus_object() async throws {
+        let json = """
+        {
+          "five_hour": { "utilization": 6.0, "resets_at": "2025-11-04T04:59:59.943648+00:00" },
+          "seven_day": { "utilization": 35.0, "resets_at": "2025-11-06T03:59:59.943679+00:00" },
+          "seven_day_opus": null
+        }
+        """
+        MockURLProtocol.handler = { request in
+            (Self.response(status: 200, headers: nil, url: request.url!),
+             json.data(using: .utf8)!)
+        }
+        let limits = try await service.fetchUsageLimits(token: "x")
+        XCTAssertNil(limits.sevenDayOpus, "seven_day_opus must decode as nil when entire object is null")
     }
 
     // MARK: - 401

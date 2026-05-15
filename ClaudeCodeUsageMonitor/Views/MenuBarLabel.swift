@@ -38,7 +38,7 @@ struct MenuBarLabel: View {
         if !opusVisible(in: limits) {
             return "\(five) · \(seven)"
         }
-        let opus = format(limits.sevenDayOpus.utilization)
+        let opus = format(limits.sevenDayOpus?.utilization ?? 0)
         return "\(five) · \(seven) · \(opus)"
     }
 
@@ -48,13 +48,13 @@ struct MenuBarLabel: View {
     private func relevantUtilizations(in limits: UsageLimits) -> [Double] {
         var values = [limits.fiveHour.utilization, limits.sevenDay.utilization]
         if opusVisible(in: limits) {
-            values.append(limits.sevenDayOpus.utilization)
+            values.append(limits.sevenDayOpus?.utilization ?? 0)
         }
         return values
     }
 
     private func opusVisible(in limits: UsageLimits) -> Bool {
-        showOpus && limits.sevenDayOpus.resetsAt != nil
+        showOpus && limits.sevenDayOpus?.resetsAt != nil
     }
 
     private func format(_ percent: Double) -> String {

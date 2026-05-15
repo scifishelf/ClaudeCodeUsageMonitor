@@ -5,6 +5,7 @@ struct PopoverView: View {
 
     @AppStorage("showOpus") private var showOpus: Bool = true
     @State private var showingSettings: Bool = false
+    @State private var showingDonate: Bool = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -19,6 +20,9 @@ struct PopoverView: View {
         .sheet(isPresented: $showingSettings) {
             SettingsView()
         }
+        .sheet(isPresented: $showingDonate) {
+            DonateView()
+        }
     }
 
     // MARK: - Header
@@ -28,6 +32,14 @@ struct PopoverView: View {
             Text("Claude Code Usage")
                 .font(.headline)
             Spacer()
+            Button {
+                showingDonate = true
+            } label: {
+                Image(systemName: "gift")
+            }
+            .buttonStyle(.borderless)
+            .help("Support this project")
+
             Button {
                 Task { await viewModel.refreshNow() }
             } label: {
@@ -39,7 +51,7 @@ struct PopoverView: View {
             }
             .buttonStyle(.borderless)
             .disabled(isLoading)
-            .help("Jetzt aktualisieren")
+            .help("Refresh now")
 
             Button {
                 showingSettings = true
@@ -47,7 +59,7 @@ struct PopoverView: View {
                 Image(systemName: "gearshape")
             }
             .buttonStyle(.borderless)
-            .help("Einstellungen")
+            .help("Settings")
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 6)
@@ -74,20 +86,20 @@ struct PopoverView: View {
     private func rows(for limits: UsageLimits) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             ProgressRow(
-                title: "5-Stunden-Session",
+                title: "5-Hour Session",
                 utilizationPercent: limits.fiveHour.utilization,
                 resetsAt: limits.fiveHour.resetsAt
             )
             ProgressRow(
-                title: "Wochenlimit (alle Modelle)",
+                title: "Weekly Limit (All Models)",
                 utilizationPercent: limits.sevenDay.utilization,
                 resetsAt: limits.sevenDay.resetsAt
             )
-            if showOpus {
+            if showOpus, let opus = limits.sevenDayOpus {
                 ProgressRow(
-                    title: "Wochenlimit (Opus)",
-                    utilizationPercent: limits.sevenDayOpus.utilization,
-                    resetsAt: limits.sevenDayOpus.resetsAt
+                    title: "Weekly Limit (Opus)",
+                    utilizationPercent: opus.utilization,
+                    resetsAt: opus.resetsAt
                 )
             }
 
@@ -104,7 +116,7 @@ struct PopoverView: View {
     private var footer: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                Text("Zuletzt aktualisiert: \(UsageFormatting.lastUpdatedRelative(viewModel.lastUpdated, now: ctx.date))")
+                Text("Last updated: \(UsageFormatting.lastUpdatedRelative(viewModel.lastUpdated, now: ctx.date))")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
@@ -113,7 +125,7 @@ struct PopoverView: View {
                 OfflineBadge()
             }
             Spacer()
-            Button("Beenden") { NSApp.terminate(nil) }
+            Button("Quit") { NSApp.terminate(nil) }
                 .keyboardShortcut("q")
                 .buttonStyle(.borderless)
         }
@@ -144,7 +156,7 @@ private struct LoadingPlaceholder: View {
     var body: some View {
         HStack(spacing: 10) {
             ProgressView().controlSize(.small)
-            Text("Lade Usage-Daten…")
+            Text("Loading usage data…")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }

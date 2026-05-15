@@ -3,7 +3,7 @@ import Foundation
 struct UsageLimits: Codable, Equatable {
     let fiveHour: Window
     let sevenDay: Window
-    let sevenDayOpus: Window
+    let sevenDayOpus: Window?
 
     enum CodingKeys: String, CodingKey {
         case fiveHour = "five_hour"

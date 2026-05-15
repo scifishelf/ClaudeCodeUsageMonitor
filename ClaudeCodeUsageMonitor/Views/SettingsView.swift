@@ -9,7 +9,7 @@ struct SettingsView: View {
     @State private var launchAtLoginError: String? = nil
     @Environment(\.dismiss) private var dismiss
 
-    private static let infoText = "Diese App liest Usage-Daten aus dem inoffiziellen Claude-Code-API-Endpoint. Der Endpoint ist nicht dokumentiert und kann sich jederzeit ändern."
+    private static let infoText = "This app reads usage data from an unofficial Claude Code API endpoint. The endpoint is undocumented and may change at any time."
 
     private static let repoURL = URL(string: "https://github.com/scifishelf/ClaudeCodeUsageMonitor")!
 
@@ -18,7 +18,7 @@ struct SettingsView: View {
             header
 
             VStack(alignment: .leading, spacing: 10) {
-                Toggle("Bei Login starten", isOn: $launchAtLoginEnabled)
+                Toggle("Launch at Login", isOn: $launchAtLoginEnabled)
                     .onChange(of: launchAtLoginEnabled) { _, newValue in
                         applyLaunchAtLogin(newValue)
                     }
@@ -30,7 +30,7 @@ struct SettingsView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
-                Toggle("Opus-Wochenlimit anzeigen", isOn: $showOpus)
+                Toggle("Show Opus weekly limit", isOn: $showOpus)
             }
 
             Divider()
@@ -57,10 +57,10 @@ struct SettingsView: View {
 
     private var header: some View {
         HStack {
-            Text("Einstellungen")
+            Text("Settings")
                 .font(.title3.weight(.semibold))
             Spacer()
-            Button("Fertig") { dismiss() }
+            Button("Done") { dismiss() }
                 .keyboardShortcut(.defaultAction)
         }
     }
@@ -87,7 +87,7 @@ struct SettingsView: View {
             }
             launchAtLoginError = nil
         } catch {
-            launchAtLoginError = "Login-Item konnte nicht \(enable ? "aktiviert" : "deaktiviert") werden: \(error.localizedDescription)"
+            launchAtLoginError = "Failed to \(enable ? "enable" : "disable") login item: \(error.localizedDescription)"
             launchAtLoginEnabled = !enable
         }
     }

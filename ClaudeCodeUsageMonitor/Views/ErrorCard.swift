@@ -30,8 +30,8 @@ struct UsageErrorPresentation {
             return .init(
                 symbolName: "key.slash",
                 symbolColor: .orange,
-                title: "Keine Claude-Code-Anmeldung gefunden",
-                body: "Bitte Claude Code im Terminal starten und einloggen — danach erscheinen die Werte automatisch.",
+                title: "No Claude Code login found",
+                body: "Please launch Claude Code in the terminal and sign in — usage data will appear automatically.",
                 technicalDetail: nil,
                 primaryAction: nil,
                 allowRetry: true
@@ -40,18 +40,18 @@ struct UsageErrorPresentation {
             return .init(
                 symbolName: "lock.shield",
                 symbolColor: .orange,
-                title: "Keychain-Zugriff verweigert",
-                body: "macOS hat den Zugriff auf den Keychain-Eintrag „Claude Code-credentials“ blockiert. In der Schlüsselbundverwaltung kann der Zugriff dauerhaft erlaubt werden.",
+                title: "Keychain access denied",
+                body: "macOS blocked access to the \"Claude Code-credentials\" keychain entry. You can grant permanent access in Keychain Access.",
                 technicalDetail: nil,
-                primaryAction: .init(title: "Schlüsselbundverwaltung öffnen", target: .openKeychainAccess),
+                primaryAction: .init(title: "Open Keychain Access", target: .openKeychainAccess),
                 allowRetry: true
             )
         case .keychainMalformed(let detail):
             return .init(
                 symbolName: "exclamationmark.octagon",
                 symbolColor: .red,
-                title: "Keychain-Eintrag unlesbar",
-                body: "Der Keychain-Eintrag konnte nicht geparst werden. Vermutlich hat sich das Format von Claude Code geändert.",
+                title: "Keychain entry unreadable",
+                body: "The keychain entry could not be parsed. The format used by Claude Code may have changed.",
                 technicalDetail: detail,
                 primaryAction: nil,
                 allowRetry: true
@@ -60,8 +60,8 @@ struct UsageErrorPresentation {
             return .init(
                 symbolName: "exclamationmark.octagon",
                 symbolColor: .red,
-                title: "Keychain-Fehler",
-                body: "Der Zugriff auf den Schlüsselbund ist unerwartet fehlgeschlagen.",
+                title: "Keychain error",
+                body: "An unexpected error occurred while accessing the keychain.",
                 technicalDetail: "OSStatus \(status)",
                 primaryAction: nil,
                 allowRetry: true
@@ -70,8 +70,8 @@ struct UsageErrorPresentation {
             return .init(
                 symbolName: "person.crop.circle.badge.exclamationmark",
                 symbolColor: .orange,
-                title: "Anmeldung abgelaufen",
-                body: "Der OAuth-Token wird von Claude Code beim nächsten Start automatisch aktualisiert. Bitte Claude Code im Terminal starten — danach „Erneut versuchen“.",
+                title: "Login expired",
+                body: "The OAuth token will be refreshed automatically the next time Claude Code starts. Please launch Claude Code in the terminal, then tap \"Retry\".",
                 technicalDetail: nil,
                 primaryAction: nil,
                 allowRetry: true
@@ -80,19 +80,19 @@ struct UsageErrorPresentation {
             return .init(
                 symbolName: "hand.raised",
                 symbolColor: .red,
-                title: "Zugriff verweigert (403)",
-                body: "Der Endpoint verweigert den Zugriff. Möglicherweise ist dein Konto nicht für die Usage-API freigeschaltet.",
+                title: "Access denied (403)",
+                body: "The endpoint denied access. Your account may not be authorized for the usage API.",
                 technicalDetail: nil,
                 primaryAction: nil,
                 allowRetry: false
             )
         case .rateLimited(let retryAfter):
-            let secs = retryAfter.map { "Nächster Versuch in ca. \(Int($0))s." } ?? "Der Backoff läuft."
+            let secs = retryAfter.map { "Next retry in ~\(Int($0))s." } ?? "Backing off."
             return .init(
                 symbolName: "hourglass",
                 symbolColor: .orange,
-                title: "API-Rate-Limit aktiv",
-                body: "Anthropic hat die Anfragen vorübergehend gedrosselt. \(secs)",
+                title: "API rate limit active",
+                body: "Anthropic has temporarily throttled requests. \(secs)",
                 technicalDetail: nil,
                 primaryAction: nil,
                 allowRetry: true
@@ -101,8 +101,8 @@ struct UsageErrorPresentation {
             return .init(
                 symbolName: "exclamationmark.icloud",
                 symbolColor: .orange,
-                title: "Server-Fehler (\(status))",
-                body: "Der Anthropic-Server antwortet gerade nicht stabil. Ein neuer Versuch erfolgt automatisch.",
+                title: "Server error (\(status))",
+                body: "The Anthropic server is currently unstable. Retrying automatically.",
                 technicalDetail: nil,
                 primaryAction: nil,
                 allowRetry: true
@@ -111,8 +111,8 @@ struct UsageErrorPresentation {
             return .init(
                 symbolName: "questionmark.diamond",
                 symbolColor: .orange,
-                title: "Unerwartete Antwort (HTTP \(status))",
-                body: "Der Endpoint hat einen unbekannten Status zurückgegeben.",
+                title: "Unexpected response (HTTP \(status))",
+                body: "The endpoint returned an unknown status code.",
                 technicalDetail: nil,
                 primaryAction: nil,
                 allowRetry: true
@@ -121,8 +121,8 @@ struct UsageErrorPresentation {
             return .init(
                 symbolName: "doc.badge.gearshape",
                 symbolColor: .orange,
-                title: "Antwort konnte nicht gelesen werden",
-                body: "Das Antwort-Schema des Endpoints scheint sich geändert zu haben.",
+                title: "Response could not be read",
+                body: "The endpoint's response schema appears to have changed.",
                 technicalDetail: message,
                 primaryAction: nil,
                 allowRetry: true
@@ -131,8 +131,8 @@ struct UsageErrorPresentation {
             return .init(
                 symbolName: "wifi.exclamationmark",
                 symbolColor: .orange,
-                title: "Keine Verbindung",
-                body: "Der Endpoint ist nicht erreichbar. Sobald die Verbindung wieder steht, aktualisiert sich die Anzeige automatisch.",
+                title: "No connection",
+                body: "The endpoint is unreachable. The display will update automatically once connectivity is restored.",
                 technicalDetail: message,
                 primaryAction: nil,
                 allowRetry: true
@@ -141,7 +141,7 @@ struct UsageErrorPresentation {
     }
 }
 
-/// Volle Fehlerkarte für den „kein last-good vorhanden"-Fall (Erst-Start / harter Reset).
+/// Volle Fehlerkarte für den "kein last-good vorhanden"-Fall (Erst-Start / harter Reset).
 struct ErrorCard: View {
     let kind: UsageErrorKind
     let nextRetryAt: Date?
@@ -167,7 +167,7 @@ struct ErrorCard: View {
             }
 
             if let detail = p.technicalDetail {
-                DisclosureGroup("Technische Details") {
+                DisclosureGroup("Technical Details") {
                     Text(detail)
                         .font(.caption.monospaced())
                         .foregroundStyle(.secondary)
@@ -181,7 +181,7 @@ struct ErrorCard: View {
             if let nextRetryAt {
                 TimelineView(.periodic(from: .now, by: 1)) { ctx in
                     let secs = max(0, Int(nextRetryAt.timeIntervalSince(ctx.date).rounded()))
-                    Text(secs > 0 ? "Nächster Versuch in \(secs)s" : "Nächster Versuch jetzt …")
+                    Text(secs > 0 ? "Next retry in \(secs)s" : "Retrying now…")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
@@ -194,7 +194,7 @@ struct ErrorCard: View {
                         .controlSize(.small)
                 }
                 if p.allowRetry {
-                    Button("Erneut versuchen", action: onRetry)
+                    Button("Retry", action: onRetry)
                         .buttonStyle(.bordered)
                         .controlSize(.small)
                 }
@@ -216,7 +216,7 @@ struct ErrorCard: View {
     }
 }
 
-/// Kompakter Banner für den „last-good vorhanden + neuer Fehler"-Fall. Sitzt unterhalb
+/// Kompakter Banner für den "last-good vorhanden + neuer Fehler"-Fall. Sitzt unterhalb
 /// der Rows und zeigt den Fehlertitel + Backoff-Countdown in einer Zeile.
 struct ErrorBanner: View {
     let kind: UsageErrorKind
@@ -236,7 +236,7 @@ struct ErrorBanner: View {
             if let nextRetryAt {
                 TimelineView(.periodic(from: .now, by: 1)) { ctx in
                     let secs = max(0, Int(nextRetryAt.timeIntervalSince(ctx.date).rounded()))
-                    Text(secs > 0 ? "Retry in \(secs)s" : "Retry läuft …")
+                    Text(secs > 0 ? "Retry in \(secs)s" : "Retrying…")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
@@ -255,7 +255,7 @@ struct ErrorBanner: View {
     }
 }
 
-/// Indikator für „Werte sind veraltet (offline)" — sitzt im Footer neben der
+/// Indikator für "Werte sind veraltet (offline)" — sitzt im Footer neben der
 /// Last-Updated-Zeit, wenn `limits != nil` aber state == .error mit Netz-Bezug.
 struct OfflineBadge: View {
     var body: some View {
