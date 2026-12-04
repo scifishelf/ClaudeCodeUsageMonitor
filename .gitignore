@@ -24,3 +24,6 @@ ClaudeCodeUsageMonitor.xcodeproj/
 # misc
 *.log
 *.tmp
+
+# Lokale Signatur (eigenes Zertifikat)
+Config/Local.xcconfig
