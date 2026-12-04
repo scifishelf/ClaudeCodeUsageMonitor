@@ -159,3 +159,30 @@ final class KeychainPayloadParserTests: XCTestCase {
         )
     }
 }
+
+final class SecurityToolOutputTests: XCTestCase {
+
+    func test_decode_plainJSON_stripsTrailingNewline() {
+        let json = #"{"claudeAiOauth":{"accessToken":"t"}}"#
+        let data = SecurityToolOutput.decode(Data((json + "\n").utf8))
+        XCTAssertEqual(String(decoding: data, as: UTF8.self), json)
+    }
+
+    func test_decode_hexOutput_isConvertedToBytes() {
+        // `security -w` gibt nicht druckbare Werte als Hex aus.
+        let raw = Data(#"{"a":"ä"}"#.utf8)
+        let hex = raw.map { String(format: "%02x", $0) }.joined()
+        XCTAssertEqual(SecurityToolOutput.decode(Data((hex + "\n").utf8)), raw)
+    }
+
+    func test_decode_hexOutput_parsesAsPayload() throws {
+        let raw = Data(#"{"claudeAiOauth":{"accessToken":"tök"}}"#.utf8)
+        let hex = raw.map { String(format: "%02x", $0) }.joined()
+        let payload = try KeychainPayloadParser.parse(SecurityToolOutput.decode(Data((hex + "\n").utf8)))
+        XCTAssertEqual(payload.accessToken, "tök")
+    }
+
+    func test_decode_emptyOutput_yieldsEmptyData() {
+        XCTAssertEqual(SecurityToolOutput.decode(Data("\n".utf8)), Data())
+    }
+}
