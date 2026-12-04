@@ -48,7 +48,7 @@ The `xattr -cr` command removes the quarantine flag that macOS places on downloa
 
 #### Keychain access
 
-On first launch, macOS will ask whether the app may access `Claude Code-credentials` in your keychain. Click **"Always Allow"** so the app can read the OAuth token that Claude Code stores there.
+No keychain prompt is needed. The app reads the OAuth token through `/usr/bin/security`, the same tool Claude Code uses to store it, so the existing keychain permission applies.
 
 ### Option B: Build from Source
 
@@ -93,7 +93,7 @@ Alternatively, open `ClaudeCodeUsageMonitor.xcodeproj` in Xcode and press **Cmd+
 
 ## How It Works
 
-The app reads the OAuth token that **Claude Code** stores in the macOS Keychain (service: `Claude Code-credentials`) and queries an undocumented Anthropic API endpoint for usage data. There is no separate login flow — if Claude Code is signed in, the app works automatically.
+The app reads the OAuth token that **Claude Code** stores in the macOS Keychain (service `Claude Code-credentials`, or `Claude Code-credentials-<hash>` for each `CLAUDE_CONFIG_DIR`) and queries an undocumented Anthropic API endpoint for usage data. There is no separate login flow — if Claude Code is signed in, the app works automatically.
 
 ```
 ┌─────────────┐     SecItemCopyMatching     ┌───────────────────────┐
@@ -122,7 +122,7 @@ ClaudeCodeUsageMonitor/
 ├── Services/
 │   ├── APIConfig.swift                 Endpoint URL & headers
 │   ├── UsageAPIService.swift           Async fetch, typed error handling
-│   └── KeychainService.swift           SecItemCopyMatching, payload parser
+│   └── KeychainService.swift           /usr/bin/security, payload parser
 ├── ViewModels/
 │   └── UsageViewModel.swift            @Observable, auto-refresh loop, backoff logic
 └── Views/
@@ -145,7 +145,7 @@ xcodebuild test -project ClaudeCodeUsageMonitor.xcodeproj \
                 -destination 'platform=macOS'
 ```
 
-39 test cases covering API responses, keychain parsing, decoding edge cases, backoff sequences, and error classification.
+55 test cases covering API responses, keychain parsing, decoding edge cases, backoff sequences, and error classification.
 
 ---
 
