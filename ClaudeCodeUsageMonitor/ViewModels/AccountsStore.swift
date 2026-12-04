@@ -78,6 +78,11 @@ extension AccountsStore {
     nonisolated static func live() -> AccountsStore {
         AccountsStore(
             discover: {
+                // Unter XCTest läuft die App als Test-Host. Ohne diesen Ausstieg
+                // würde jeder Testlauf die Keychain lesen und Dialoge auslösen.
+                if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil {
+                    return []
+                }
                 let fm = FileManager.default
                 let home = fm.homeDirectoryForCurrentUser.path
                 return AccountDiscovery(
