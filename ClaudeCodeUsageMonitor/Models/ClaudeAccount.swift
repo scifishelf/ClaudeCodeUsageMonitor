@@ -6,7 +6,7 @@ import CryptoKit
 /// Claude Code legt die OAuth-Credentials für das Standardverzeichnis (`~/.claude`)
 /// unter `Claude Code-credentials` ab. Wird Claude Code mit `CLAUDE_CONFIG_DIR`
 /// gestartet, hängt es die ersten 8 Hex-Zeichen von SHA-256 über den Pfad an:
-/// `Claude Code-credentials-85d36865`.
+/// `Claude Code-credentials-1a2b3c4d`.
 struct ClaudeAccount: Identifiable, Equatable, Sendable {
     /// Keychain-Service-Name, zugleich stabile ID.
     let keychainService: String
@@ -102,7 +102,7 @@ struct AccountDiscovery {
 }
 
 /// Leitet eindeutige Kürzel aus Organisationsnamen ab:
-/// „BRANDAD Development GmbH" + „BRANDAD Solutions GmbH" → `DEV`, `SOL`.
+/// „Acme Development GmbH" + „Acme Solutions GmbH" → `DEV`, `SOL`.
 enum AccountNaming {
     private static let legalSuffixes: Set<String> = [
         "gmbh", "ag", "se", "kg", "ug", "gbr", "ohg", "ev", "inc", "llc",
@@ -111,7 +111,7 @@ enum AccountNaming {
 
     static func shortNames(for entries: [(org: String?, configDir: String?)]) -> [String] {
         let tokenLists = entries.map { tokens(of: $0.org) }
-        // Wörter, die in allen Namen vorkommen (z. B. „BRANDAD"), unterscheiden nicht.
+        // Wörter, die in allen Namen vorkommen (z. B. „Acme"), unterscheiden nicht.
         var common = Set<String>()
         if entries.count > 1, let first = tokenLists.first {
             common = Set(first.map { $0.lowercased() })

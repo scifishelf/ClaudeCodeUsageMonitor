@@ -31,8 +31,8 @@ final class AccountDiscoveryTests: XCTestCase {
     func test_serviceName_customDir_usesFirst8HexOfSHA256() {
         // Wert gegen `printf '%s' <pfad> | shasum -a 256` geprüft.
         XCTAssertEqual(
-            ClaudeKeychainService.name(forConfigDir: "/Users/ansgar.simon/.claude-solutions"),
-            "Claude Code-credentials-85d36865"
+            ClaudeKeychainService.name(forConfigDir: "/Users/test/.claude-work"),
+            "Claude Code-credentials-03abf0ee"
         )
     }
 
@@ -44,15 +44,15 @@ final class AccountDiscoveryTests: XCTestCase {
         let accounts = discovery(
             dirs: [".claude", ".claude-solutions", ".config"],
             files: [
-                "\(home)/.claude.json": claudeJSON(org: "BRANDAD Development GmbH"),
-                "\(solDir)/.claude.json": claudeJSON(org: "BRANDAD Solutions GmbH")
+                "\(home)/.claude.json": claudeJSON(org: "Acme Development GmbH"),
+                "\(solDir)/.claude.json": claudeJSON(org: "Acme Solutions GmbH")
             ],
             keychain: ["Claude Code-credentials", solService]
         ).discover()
 
         XCTAssertEqual(accounts.map(\.keychainService), ["Claude Code-credentials", solService])
         XCTAssertEqual(accounts.map(\.configDir), [nil, solDir])
-        XCTAssertEqual(accounts.map(\.organizationName), ["BRANDAD Development GmbH", "BRANDAD Solutions GmbH"])
+        XCTAssertEqual(accounts.map(\.organizationName), ["Acme Development GmbH", "Acme Solutions GmbH"])
         XCTAssertEqual(accounts.map(\.shortName), ["DEV", "SOL"])
     }
 
@@ -94,8 +94,8 @@ final class AccountDiscoveryTests: XCTestCase {
 
     func test_shortNames_dropCommonWordsAndLegalSuffixes() {
         let names = AccountNaming.shortNames(for: [
-            ("BRANDAD Development GmbH", nil),
-            ("BRANDAD Solutions GmbH", nil)
+            ("Acme Development GmbH", nil),
+            ("Acme Solutions GmbH", nil)
         ])
         XCTAssertEqual(names, ["DEV", "SOL"])
     }

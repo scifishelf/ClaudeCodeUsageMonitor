@@ -231,8 +231,8 @@ private struct LoadingPlaceholder: View {
     let store = AccountsStore(
         discover: {
             [
-                ClaudeAccount(keychainService: "a", configDir: nil, organizationName: "BRANDAD Development GmbH", shortName: "DEV"),
-                ClaudeAccount(keychainService: "b", configDir: "/tmp/.claude-solutions", organizationName: "BRANDAD Solutions GmbH", shortName: "SOL")
+                ClaudeAccount(keychainService: "a", configDir: nil, organizationName: "Acme Development GmbH", shortName: "DEV"),
+                ClaudeAccount(keychainService: "b", configDir: "/tmp/.claude-solutions", organizationName: "Acme Solutions GmbH", shortName: "SOL")
             ]
         },
         makeViewModel: { _ in UsageViewModel(api: PreviewAPI(), keychain: PreviewKeychain()) }
