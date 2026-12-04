@@ -44,7 +44,25 @@ protocol KeychainReading: Sendable {
 }
 
 struct KeychainService: KeychainReading {
-    static let serviceName = "Claude Code-credentials"
+    /// Keychain-Service des Accounts, siehe `ClaudeKeychainService`.
+    let serviceName: String
+
+    init(serviceName: String = ClaudeKeychainService.base) {
+        self.serviceName = serviceName
+    }
+
+    /// Prüft nur die Existenz (Attribute, keine Daten): löst keinen
+    /// Zugriffsdialog aus.
+    static func itemExists(service: String) -> Bool {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecReturnAttributes as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne
+        ]
+        var item: CFTypeRef?
+        return SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess
+    }
 
     /// Liest das OAuth-Payload bei jedem Aufruf frisch aus dem Keychain
     /// (kein Cache — Token-Rotation durch Claude Code, PRD §9).
@@ -60,7 +78,7 @@ struct KeychainService: KeychainReading {
     private func readData() throws -> Data {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: Self.serviceName,
+            kSecAttrService as String: serviceName,
             kSecReturnData as String: true,
             kSecMatchLimit as String: kSecMatchLimitOne
         ]
