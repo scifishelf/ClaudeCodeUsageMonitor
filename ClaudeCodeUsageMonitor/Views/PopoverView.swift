@@ -1,9 +1,8 @@
 import SwiftUI
 
 struct PopoverView: View {
-    let viewModel: UsageViewModel
+    let store: AccountsStore
 
-    @AppStorage("showOpus") private var showOpus: Bool = true
     @State private var showingSettings: Bool = false
     @State private var showingDonate: Bool = false
 
@@ -11,7 +10,15 @@ struct PopoverView: View {
         VStack(alignment: .leading, spacing: 0) {
             header
             Divider()
-            content
+            ForEach(Array(store.monitors.enumerated()), id: \.element.id) { index, monitor in
+                if index > 0 {
+                    Divider().padding(.horizontal, 14)
+                }
+                AccountSection(
+                    monitor: monitor,
+                    showsAccountHeader: isMultiAccount
+                )
+            }
             Divider()
             footer
         }
@@ -24,6 +31,8 @@ struct PopoverView: View {
             DonateView()
         }
     }
+
+    private var isMultiAccount: Bool { store.monitors.count > 1 }
 
     // MARK: - Header
 
@@ -41,16 +50,16 @@ struct PopoverView: View {
             .help("Support this project")
 
             Button {
-                Task { await viewModel.refreshNow() }
+                Task { await store.refreshAll() }
             } label: {
-                if isLoading {
+                if store.isAnyLoading {
                     ProgressView().controlSize(.mini)
                 } else {
                     Image(systemName: "arrow.clockwise")
                 }
             }
             .buttonStyle(.borderless)
-            .disabled(isLoading)
+            .disabled(store.isAnyLoading)
             .help("Refresh now")
 
             Button {
@@ -65,7 +74,66 @@ struct PopoverView: View {
         .padding(.vertical, 6)
     }
 
-    // MARK: - Content
+    // MARK: - Footer
+
+    private var footer: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            // Bei einem Account wie bisher im Footer, bei mehreren je Abschnitt.
+            if !isMultiAccount, let vm = store.monitors.first?.viewModel {
+                LastUpdatedLabel(viewModel: vm, prefix: "Last updated: ")
+            }
+            Spacer()
+            Button("Quit") { NSApp.terminate(nil) }
+                .keyboardShortcut("q")
+                .buttonStyle(.borderless)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 6)
+    }
+}
+
+// MARK: - Account Section
+
+/// Inhalt eines Accounts: optional Kopfzeile (Org-Name, Kürzel, Stand), dann
+/// Fortschrittsbalken, Fehlerkarte oder Ladezustand.
+private struct AccountSection: View {
+    let monitor: AccountMonitor
+    let showsAccountHeader: Bool
+
+    @AppStorage("showOpus") private var showOpus: Bool = true
+
+    private var viewModel: UsageViewModel { monitor.viewModel }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if showsAccountHeader {
+                accountHeader
+            }
+            content
+        }
+    }
+
+    private var accountHeader: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(monitor.account.shortName)
+                .font(.caption2.weight(.bold).monospaced())
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 5)
+                .padding(.vertical, 1)
+                .background(
+                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                        .fill(Color.secondary.opacity(0.15))
+                )
+            Text(monitor.account.displayName)
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+                .truncationMode(.tail)
+            Spacer(minLength: 6)
+            LastUpdatedLabel(viewModel: viewModel, prefix: "")
+        }
+        .padding(.horizontal, 14)
+        .padding(.top, 10)
+    }
 
     @ViewBuilder
     private var content: some View {
@@ -110,13 +178,22 @@ struct PopoverView: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
     }
+}
 
-    // MARK: - Footer
+// MARK: - Last Updated
 
-    private var footer: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+/// Relative Aktualisierungszeit plus Offline-Badge, wenn ein last-good-Wert
+/// existiert UND der aktuelle Fehler netzbezogen ist (`.network`). Bei
+/// `.rateLimited`/`.server` etc. ist die Verbindung intakt, das fällt nicht
+/// unter „offline" laut PRD §5.
+private struct LastUpdatedLabel: View {
+    let viewModel: UsageViewModel
+    let prefix: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
             TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                Text("Last updated: \(UsageFormatting.lastUpdatedRelative(viewModel.lastUpdated, now: ctx.date))")
+                Text(prefix + UsageFormatting.lastUpdatedRelative(viewModel.lastUpdated, now: ctx.date))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
@@ -124,25 +201,9 @@ struct PopoverView: View {
             if showOfflineBadge {
                 OfflineBadge()
             }
-            Spacer()
-            Button("Quit") { NSApp.terminate(nil) }
-                .keyboardShortcut("q")
-                .buttonStyle(.borderless)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 6)
     }
 
-    // MARK: - Helpers
-
-    private var isLoading: Bool {
-        if case .loading = viewModel.state { return true }
-        return false
-    }
-
-    /// Offline-Indikator: nur wenn ein last-good-Wert existiert UND der aktuelle Fehler
-    /// netzbezogen ist (`.network`). Bei `.rateLimited`/`.server` etc. ist die Verbindung
-    /// intakt — das fällt nicht unter „offline" laut PRD §5.
     private var showOfflineBadge: Bool {
         guard viewModel.limits != nil else { return false }
         if case .error(.network) = viewModel.state { return true }
@@ -166,18 +227,30 @@ private struct LoadingPlaceholder: View {
     }
 }
 
-#Preview("Loaded") {
-    let api = PreviewAPI()
-    let keychain = PreviewKeychain()
-    let vm = UsageViewModel(api: api, keychain: keychain)
-    return PopoverView(viewModel: vm)
-        .task { await vm.refreshNow() }
+#Preview("Two accounts") {
+    let store = AccountsStore(
+        discover: {
+            [
+                ClaudeAccount(keychainService: "a", configDir: nil, organizationName: "BRANDAD Development GmbH", shortName: "DEV"),
+                ClaudeAccount(keychainService: "b", configDir: "/tmp/.claude-solutions", organizationName: "BRANDAD Solutions GmbH", shortName: "SOL")
+            ]
+        },
+        makeViewModel: { _ in UsageViewModel(api: PreviewAPI(), keychain: PreviewKeychain()) }
+    )
+    return PopoverView(store: store)
+        .task { store.start(); await store.refreshAll() }
 }
 
 #Preview("Loading") {
-    PopoverView(viewModel: UsageViewModel(api: NeverAPI(), keychain: PreviewKeychain()))
+    let store = AccountsStore(
+        discover: {
+            [ClaudeAccount(keychainService: "a", configDir: nil, organizationName: nil, shortName: "CC")]
+        },
+        makeViewModel: { _ in UsageViewModel(api: NeverAPI(), keychain: PreviewKeychain()) }
+    )
+    return PopoverView(store: store)
+        .task { store.start() }
 }
-
 private struct PreviewAPI: UsageAPIServicing {
     func fetchUsageLimits(token: String) async throws -> UsageLimits {
         UsageLimits(

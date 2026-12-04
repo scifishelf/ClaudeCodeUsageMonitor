@@ -2,16 +2,13 @@ import SwiftUI
 
 @main
 struct ClaudeCodeUsageMonitorApp: App {
-    @State private var viewModel = UsageViewModel(
-        api: UsageAPIService(),
-        keychain: KeychainService()
-    )
+    @State private var store = AccountsStore.live()
 
     var body: some Scene {
         MenuBarExtra {
-            PopoverView(viewModel: viewModel)
+            PopoverView(store: store)
         } label: {
-            MenuBarLabel(viewModel: viewModel)
+            MenuBarLabel(store: store)
         }
         .menuBarExtraStyle(.window)
     }
