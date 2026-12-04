@@ -65,40 +65,6 @@ The built app will be in `~/Library/Developer/Xcode/DerivedData/.../Build/Produc
 
 Alternatively, open `ClaudeCodeUsageMonitor.xcodeproj` in Xcode and press **Cmd+R**.
 
-#### Stable local signing (optional)
-
-Builds are ad-hoc signed by default. macOS ties the keychain "Always Allow" to that signature, which changes with every build, so each rebuild asks for keychain access again (once per account). If you build often, sign with a self-signed certificate instead:
-
-```bash
-cat > /tmp/cert.cnf <<'CNF'
-[req]
-distinguished_name = dn
-prompt = no
-x509_extensions = ext
-[dn]
-CN = ClaudeCodeUsageMonitor Local Signing
-[ext]
-basicConstraints = critical,CA:false
-keyUsage = critical,digitalSignature
-extendedKeyUsage = critical,codeSigning
-CNF
-openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -config /tmp/cert.cnf \
-  -keyout /tmp/key.pem -out /tmp/cert.pem
-openssl pkcs12 -export -legacy -inkey /tmp/key.pem -in /tmp/cert.pem \
-  -out /tmp/id.p12 -passout pass:tmp -name "ClaudeCodeUsageMonitor Local Signing"
-security import /tmp/id.p12 -k ~/Library/Keychains/login.keychain-db -P tmp -T /usr/bin/codesign
-rm /tmp/key.pem /tmp/id.p12
-
-cat > Config/Local.xcconfig <<'XC'
-CODE_SIGN_IDENTITY = ClaudeCodeUsageMonitor Local Signing
-CODE_SIGN_STYLE = Manual
-ENABLE_HARDENED_RUNTIME[config=Debug] = NO
-XC
-xcodegen generate
-```
-
-`Config/Local.xcconfig` is gitignored. After the next build, click "Always Allow" one last time; later builds keep the permission.
-
 ### Prerequisites
 
 - **macOS 14 (Sonoma)** or later
