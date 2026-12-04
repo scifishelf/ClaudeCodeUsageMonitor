@@ -4,45 +4,59 @@ struct MenuBarLabel: View {
     let store: AccountsStore
 
     @AppStorage("showOpus") private var showOpus: Bool = true
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.displayScale) private var displayScale
 
     var body: some View {
-        // Ein einziger zusammengesetzter `Text`: Das `MenuBarExtra`-Label übernimmt
-        // nur ein Image und einen Text, weitere Views in einem HStack fallen weg.
-        label
-            .font(.system(.body, design: .monospaced))
-            .monospacedDigit()
+        // Als Bild gerendert: Die Menüleiste übernimmt nur ein Image und einen Text
+        // und färbt Symbole als Template ein. So bleiben die Farbpunkte erhalten und
+        // jeder Account bekommt sein eigenes Segment.
+        Image(nsImage: renderedLabel)
+            .accessibilityLabel(accessibilityText)
             .task { store.start() }
     }
 
-    private var label: Text {
-        // Vor `start()` ist `monitors` leer. Ohne Inhalt hätte das Label
-        // Breite 0, würde nie erscheinen und `.task` nie auslösen.
-        guard !store.monitors.isEmpty else {
-            return dot(.secondary)
-        }
-        return store.monitors.enumerated().reduce(Text("")) { result, item in
-            let (index, monitor) = item
-            let separator = index > 0 ? Text("   ") : Text("")
-            return result + separator + segment(for: monitor)
-        }
+    private var renderedLabel: NSImage {
+        let renderer = ImageRenderer(content: labelContent)
+        renderer.scale = displayScale
+        let image = renderer.nsImage ?? NSImage()
+        image.isTemplate = false
+        return image
     }
 
-    /// Ein Account: Farbpunkt, bei mehreren Accounts das Kürzel, dann die Werte.
-    private func segment(for monitor: AccountMonitor) -> Text {
-        let vm = monitor.viewModel
-        let color = MenuBarFormatting.dotColor(limits: vm.limits, state: vm.state, showOpus: showOpus)
-        return dot(color) + Text(" " + segmentText(for: monitor))
+    private var labelContent: some View {
+        HStack(spacing: 10) {
+            // Vor `start()` ist `monitors` leer. Ohne Inhalt hätte das Label
+            // Breite 0, würde nie erscheinen und `.task` nie auslösen.
+            if store.monitors.isEmpty {
+                dot(.secondary)
+            }
+            ForEach(store.monitors) { monitor in
+                HStack(spacing: 4) {
+                    let vm = monitor.viewModel
+                    dot(MenuBarFormatting.dotColor(limits: vm.limits, state: vm.state, showOpus: showOpus))
+                    Text(segmentText(for: monitor))
+                }
+            }
+        }
+        .font(.system(size: 13).monospacedDigit())
+        .foregroundStyle(colorScheme == .dark ? Color.white : Color.black)
+        .environment(\.colorScheme, colorScheme)
     }
 
-    private func dot(_ color: Color) -> Text {
-        Text(Image(systemName: "circle.fill"))
-            .font(.system(size: 9))
-            .foregroundColor(color)
+    private func dot(_ color: Color) -> some View {
+        Circle()
+            .fill(color)
+            .frame(width: 7, height: 7)
     }
 
     private func segmentText(for monitor: AccountMonitor) -> String {
         let values = MenuBarFormatting.percentString(limits: monitor.viewModel.limits, showOpus: showOpus)
         return store.monitors.count > 1 ? "\(monitor.account.shortName) \(values)" : values
+    }
+
+    private var accessibilityText: String {
+        store.monitors.map(segmentText(for:)).joined(separator: ", ")
     }
 }
 
