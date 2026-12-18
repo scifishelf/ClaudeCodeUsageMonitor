@@ -161,7 +161,8 @@ private struct AccountSection: View {
             ProgressRow(
                 title: "Weekly Limit (All Models)",
                 utilizationPercent: limits.sevenDay.utilization,
-                resetsAt: limits.sevenDay.resetsAt
+                resetsAt: limits.sevenDay.resetsAt,
+                shares: limits.weeklyShares
             )
             if showOpus, let opus = limits.sevenDayOpus {
                 ProgressRow(

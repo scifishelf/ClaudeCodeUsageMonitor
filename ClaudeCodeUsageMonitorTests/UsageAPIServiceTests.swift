@@ -179,6 +179,81 @@ final class UsageAPIServiceTests: XCTestCase {
         HTTPURLResponse(url: url, statusCode: status, httpVersion: "HTTP/1.1", headerFields: headers)!
     }
 
+    // MARK: - Weekly shares (Fable)
+
+    func test_decodes_weekly_share_for_scoped_model() throws {
+        let limits = try UsageLimitsDecoder.make().decode(UsageLimits.self, from: Self.sharesJSON.data(using: .utf8)!)
+
+        XCTAssertEqual(limits.weeklyShares, [
+            UsageLimits.WeeklyShare(
+                key: "fable",
+                displayName: "Fable",
+                limitUtilization: 39.3,
+                usedPercentOfWeekly: 20,
+                allowancePercentOfWeekly: 50
+            )
+        ])
+        XCTAssertEqual(limits.sevenDay.utilization, 41.0)
+    }
+
+    func test_weekly_shares_empty_when_fields_missing() throws {
+        let limits = try UsageLimitsDecoder.make().decode(UsageLimits.self, from: Self.sampleJSON.data(using: .utf8)!)
+
+        XCTAssertTrue(limits.weeklyShares.isEmpty)
+    }
+
+    func test_malformed_shares_do_not_break_core_limits() throws {
+        let json = """
+        {
+          "five_hour": { "utilization": 6.0, "resets_at": null },
+          "seven_day": { "utilization": 35.0, "resets_at": null },
+          "limits": "unexpected",
+          "weekly_scoped_shares": [ { "limit_index": "x" } ]
+        }
+        """
+        let limits = try UsageLimitsDecoder.make().decode(UsageLimits.self, from: json.data(using: .utf8)!)
+
+        XCTAssertEqual(limits.sevenDay.utilization, 35.0)
+        XCTAssertTrue(limits.weeklyShares.isEmpty)
+    }
+
+    func test_share_ignored_when_index_out_of_range_or_not_scoped() throws {
+        let json = """
+        {
+          "five_hour": { "utilization": 6.0, "resets_at": null },
+          "seven_day": { "utilization": 35.0, "resets_at": null },
+          "limits": [ { "kind": "weekly_all", "percent": 35 } ],
+          "weekly_scoped_shares": [
+            { "limit_index": 0, "used_percent_of_weekly": 10, "allowance_percent_of_weekly": 50 },
+            { "limit_index": 7, "used_percent_of_weekly": 10, "allowance_percent_of_weekly": 50 }
+          ]
+        }
+        """
+        let limits = try UsageLimitsDecoder.make().decode(UsageLimits.self, from: json.data(using: .utf8)!)
+
+        XCTAssertTrue(limits.weeklyShares.isEmpty)
+    }
+
+    private static let sharesJSON: String = """
+    {
+      "five_hour": { "utilization": 45.0, "resets_at": "2026-12-18T19:50:00+00:00" },
+      "seven_day": { "utilization": 41.0, "resets_at": "2026-12-24T17:00:00+00:00" },
+      "seven_day_opus": null,
+      "limits": [
+        { "kind": "session", "group": "session", "percent": 45, "scope": null, "percent_precise": 45.0 },
+        { "kind": "weekly_all", "group": "weekly", "percent": 41, "scope": null, "percent_precise": 40.4 },
+        {
+          "kind": "weekly_scoped", "group": "weekly", "percent": 40,
+          "scope": { "model": { "id": null, "display_name": "Fable" }, "surface": null },
+          "percent_precise": 39.3, "scope_key": "fable"
+        }
+      ],
+      "weekly_scoped_shares": [
+        { "limit_index": 2, "used_percent_of_weekly": 20, "allowance_percent_of_weekly": 50 }
+      ]
+    }
+    """
+
     private static let sampleJSON: String = """
     {
       "five_hour": {

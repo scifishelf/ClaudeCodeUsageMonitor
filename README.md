@@ -79,6 +79,7 @@ Alternatively, open `ClaudeCodeUsageMonitor.xcodeproj` in Xcode and press **Cmd+
 |---|---|
 | **Menu bar label** | Color-coded status dot with percentage values (`<80%` green, `80–94%` orange, `>=95%` red) |
 | **Detail popover** | Progress bars, reset countdown with local clock time, manual refresh |
+| **Fable share** | The weekly bar shows the Fable share as its own segment, with a marker at the Fable cap |
 | **Multiple accounts** | Detects every Claude Code login automatically (`~/.claude` plus each `~/.claude-*` directory used via `CLAUDE_CONFIG_DIR`) and shows them side by side, e.g. `DEV 6% · 35%   SOL 12% · 41%` |
 | **Auto-refresh** | Every 60 seconds with exponential backoff on errors (30s → 60s → 120s → 240s → 300s cap) |
 | **Smart error handling** | Stops retrying on 401/403, backs off on 429/5xx, shows offline badge on network loss |
@@ -147,7 +148,7 @@ xcodebuild test -project ClaudeCodeUsageMonitor.xcodeproj \
                 -destination 'platform=macOS'
 ```
 
-55 test cases covering API responses, keychain parsing, decoding edge cases, backoff sequences, and error classification.
+59 test cases covering API responses, keychain parsing, decoding edge cases, backoff sequences, and error classification.
 
 ---
 
