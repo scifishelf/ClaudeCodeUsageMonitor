@@ -2,13 +2,13 @@ import SwiftUI
 
 @main
 struct ClaudeCodeUsageMonitorApp: App {
-    @State private var store = AccountsStore.live()
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
         MenuBarExtra {
-            PopoverView(store: store)
+            PopoverView(store: appDelegate.store)
         } label: {
-            MenuBarLabel(store: store)
+            MenuBarLabel(store: appDelegate.store)
         }
         .menuBarExtraStyle(.window)
     }

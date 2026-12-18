@@ -2,9 +2,10 @@ import SwiftUI
 import ServiceManagement
 
 /// Einstellungen-Sheet (PRD §4.3).
-/// Minimal, weil der MVP genau zwei Toggles + Info + Versionsanzeige hat.
+/// Minimal: drei Toggles + Info + Versionsanzeige.
 struct SettingsView: View {
     @AppStorage("showOpus") private var showOpus: Bool = true
+    @AppStorage(AppDelegate.showInDockKey) private var showInDock: Bool = false
     @State private var launchAtLoginEnabled: Bool = false
     @State private var launchAtLoginError: String? = nil
     @Environment(\.dismiss) private var dismiss
@@ -31,6 +32,11 @@ struct SettingsView: View {
                 }
 
                 Toggle("Show Opus weekly limit", isOn: $showOpus)
+
+                Toggle("Show in Dock", isOn: $showInDock)
+                    .onChange(of: showInDock) { _, newValue in
+                        AppDelegate.applyDockVisibility(newValue)
+                    }
             }
 
             Divider()

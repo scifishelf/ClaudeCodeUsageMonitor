@@ -85,6 +85,7 @@ Alternatively, open `ClaudeCodeUsageMonitor.xcodeproj` in Xcode and press **Cmd+
 | **Last-good fallback** | Keeps showing the last successful data while displaying an error banner |
 | **Launch at Login** | Toggle in Settings, powered by `SMAppService` |
 | **Opus toggle** | Show or hide the Opus weekly limit |
+| **Dock icon (optional)** | "Show in Dock" in Settings adds a Dock icon, a click on it opens the usage view in a window |
 | **Light & Dark mode** | Follows system appearance |
 | **Zero dependencies** | Built entirely with Apple frameworks — no CocoaPods, no SPM packages |
 | **No telemetry** | No analytics, no tracking, no data leaves your machine except the single API call |
@@ -117,6 +118,7 @@ The app reads the OAuth token that **Claude Code** stores in the macOS Keychain 
 ```
 ClaudeCodeUsageMonitor/
 ├── ClaudeCodeUsageMonitorApp.swift     @main, MenuBarExtra
+├── AppDelegate.swift                   Optional Dock icon and window
 ├── Models/
 │   └── UsageLimits.swift               Codable structs, ISO 8601 microsecond parser
 ├── Services/
@@ -130,7 +132,7 @@ ClaudeCodeUsageMonitor/
     ├── PopoverView.swift               Detail popover with rows and footer
     ├── ProgressRow.swift               Progress bar with reset countdown
     ├── ErrorCard.swift                 Full/banner error presentation
-    ├── SettingsView.swift              Launch at Login, Opus toggle
+    ├── SettingsView.swift              Launch at Login, Opus, Dock toggles
     ├── DonateView.swift                Support page
     └── UsageFormatting.swift           Time formatting helpers
 ```
