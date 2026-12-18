@@ -75,7 +75,8 @@ enum MenuBarFormatting {
         return "\(five) · \(seven) · \(opus)"
     }
 
-    /// Punkt-Farbe = höchster der angezeigten Werte (PRD §4.1).
+    /// Punkt-Farbe = höchster der angezeigten Werte (PRD §4.1), einschließlich
+    /// der Modell-Limits aus dem Wochenbalken.
     /// Solange noch nichts geladen wurde → grau. Bei Fehler ohne Last-Good → orange.
     static func dotColor(limits: UsageLimits?, state: UsageLoadState, showOpus: Bool) -> Color {
         guard let limits else {
@@ -88,6 +89,9 @@ enum MenuBarFormatting {
         if opusVisible(in: limits, showOpus: showOpus) {
             values.append(limits.sevenDayOpus?.utilization ?? 0)
         }
+        // Modell-Limits (z. B. Fable) zählen mit: Ist das Kontingent fast leer,
+        // soll der Punkt warnen, auch wenn das Gesamtlimit noch Luft hat.
+        values.append(contentsOf: limits.weeklyShares.map(\.limitUtilization))
         return UsageColor.color(for: values.max() ?? 0)
     }
 
