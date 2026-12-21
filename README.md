@@ -81,6 +81,7 @@ Alternatively, open `ClaudeCodeUsageMonitor.xcodeproj` in Xcode and press **Cmd+
 | **Detail popover** | Progress bars, reset countdown with local clock time, manual refresh |
 | **Fable share** | The weekly bar shows the Fable share as its own segment, with a marker at the Fable cap. The Fable limit also drives the menu bar status dot |
 | **Multiple accounts** | Detects every Claude Code login automatically (`~/.claude` plus each `~/.claude-*` directory used via `CLAUDE_CONFIG_DIR`) and shows them side by side, e.g. `DEV 6% · 35%   SOL 12% · 41%` |
+| **Codex limits** | If Codex is installed, its 5-hour and weekly limits (whichever your plan has) appear as their own section and as `CX 3%` in the menu bar. Read from the local Codex session logs (`~/.codex/sessions`, or `$CODEX_HOME`), so no token and no network call. The values are as current as your last Codex turn. The menu bar segment can be hidden in Settings |
 | **Auto-refresh** | Every 60 seconds with exponential backoff on errors (30s → 60s → 120s → 240s → 300s cap) |
 | **Smart error handling** | Stops retrying on 401/403, backs off on 429/5xx, shows offline badge on network loss |
 | **Last-good fallback** | Keeps showing the last successful data while displaying an error banner |
@@ -121,19 +122,23 @@ ClaudeCodeUsageMonitor/
 ├── ClaudeCodeUsageMonitorApp.swift     @main, MenuBarExtra
 ├── AppDelegate.swift                   Optional Dock icon and window
 ├── Models/
-│   └── UsageLimits.swift               Codable structs, ISO 8601 microsecond parser
+│   ├── UsageLimits.swift               Codable structs, ISO 8601 microsecond parser
+│   └── CodexUsage.swift                Codex limits model and session-log parser
 ├── Services/
 │   ├── APIConfig.swift                 Endpoint URL & headers
 │   ├── UsageAPIService.swift           Async fetch, typed error handling
-│   └── KeychainService.swift           /usr/bin/security, payload parser
+│   ├── KeychainService.swift           /usr/bin/security, payload parser
+│   └── CodexUsageReader.swift          Finds the latest limits in the Codex session logs
 ├── ViewModels/
-│   └── UsageViewModel.swift            @Observable, auto-refresh loop, backoff logic
+│   ├── AccountsStore.swift             All Claude accounts plus Codex
+│   ├── UsageViewModel.swift            @Observable, auto-refresh loop, backoff logic
+│   └── CodexMonitor.swift              60s refresh of the Codex limits
 └── Views/
     ├── MenuBarLabel.swift              Compact label with status dot
     ├── PopoverView.swift               Detail popover with rows and footer
     ├── ProgressRow.swift               Progress bar with reset countdown
     ├── ErrorCard.swift                 Full/banner error presentation
-    ├── SettingsView.swift              Launch at Login, Opus, Dock toggles
+    ├── SettingsView.swift              Launch at Login, Opus, Codex, Dock toggles
     ├── DonateView.swift                Support page
     └── UsageFormatting.swift           Time formatting helpers
 ```
