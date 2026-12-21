@@ -16,8 +16,12 @@ struct PopoverView: View {
                 }
                 AccountSection(
                     monitor: monitor,
-                    showsAccountHeader: isMultiAccount
+                    showsAccountHeader: showsSectionHeaders
                 )
+            }
+            if let codex = store.codex.usage {
+                Divider().padding(.horizontal, 14)
+                CodexSection(usage: codex)
             }
             Divider()
             footer
@@ -32,7 +36,10 @@ struct PopoverView: View {
         }
     }
 
-    private var isMultiAccount: Bool { store.monitors.count > 1 }
+    /// Kopfzeilen braucht es, sobald mehr als ein Kontingent im Popover steht.
+    private var showsSectionHeaders: Bool {
+        store.monitors.count > 1 || store.codex.usage != nil
+    }
 
     // MARK: - Header
 
@@ -78,8 +85,8 @@ struct PopoverView: View {
 
     private var footer: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            // Bei einem Account wie bisher im Footer, bei mehreren je Abschnitt.
-            if !isMultiAccount, let vm = store.monitors.first?.viewModel {
+            // Ohne Abschnittsköpfe im Footer, sonst je Abschnitt.
+            if !showsSectionHeaders, let vm = store.monitors.first?.viewModel {
                 LastUpdatedLabel(viewModel: vm, prefix: "Last updated: ")
             }
             Spacer()
@@ -115,15 +122,7 @@ private struct AccountSection: View {
 
     private var accountHeader: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(monitor.account.shortName)
-                .font(.caption2.weight(.bold).monospaced())
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 5)
-                .padding(.vertical, 1)
-                .background(
-                    RoundedRectangle(cornerRadius: 4, style: .continuous)
-                        .fill(Color.secondary.opacity(0.15))
-                )
+            SectionBadge(text: monitor.account.shortName)
             Text(monitor.account.displayName)
                 .font(.subheadline.weight(.semibold))
                 .lineLimit(1)
@@ -178,6 +177,79 @@ private struct AccountSection: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
+    }
+}
+
+// MARK: - Codex Section
+
+/// Codex-Kontingent aus den lokalen Session-Logs. Statt „zuletzt abgefragt"
+/// steht rechts, wann Codex die Werte geschrieben hat (letzter Turn).
+private struct CodexSection: View {
+    let usage: CodexUsage
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            header
+            rows
+        }
+    }
+
+    private var header: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            SectionBadge(text: "CX")
+            Text("Codex")
+                .font(.subheadline.weight(.semibold))
+            if let plan = usage.planDisplayName {
+                Text(plan)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+            }
+            Spacer(minLength: 6)
+            TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                Text("last turn " + UsageFormatting.lastUpdatedRelative(usage.observedAt, now: ctx.date))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+            }
+            .help("Codex writes its limits to the local session log after each turn.")
+        }
+        .padding(.horizontal, 14)
+        .padding(.top, 10)
+    }
+
+    private var rows: some View {
+        TimelineView(.periodic(from: .now, by: 60)) { ctx in
+            VStack(alignment: .leading, spacing: 14) {
+                ForEach(Array(usage.current(at: ctx.date).windows.enumerated()), id: \.offset) { _, window in
+                    ProgressRow(
+                        title: window.title,
+                        utilizationPercent: window.usedPercent,
+                        resetsAt: window.resetsAt
+                    )
+                }
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+        }
+    }
+}
+
+/// Kürzel-Plakette vor dem Namen eines Kontingents (`DEV`, `CX`).
+private struct SectionBadge: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.caption2.weight(.bold).monospaced())
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 5)
+            .padding(.vertical, 1)
+            .background(
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    .fill(Color.secondary.opacity(0.15))
+            )
     }
 }
 
@@ -237,6 +309,27 @@ private struct LoadingPlaceholder: View {
             ]
         },
         makeViewModel: { _ in UsageViewModel(api: PreviewAPI(), keychain: PreviewKeychain()) }
+    )
+    return PopoverView(store: store)
+        .task { store.start(); await store.refreshAll() }
+}
+
+#Preview("Claude + Codex") {
+    let store = AccountsStore(
+        discover: {
+            [ClaudeAccount(keychainService: "a", configDir: nil, organizationName: "Acme GmbH", shortName: "ACM")]
+        },
+        makeViewModel: { _ in UsageViewModel(api: PreviewAPI(), keychain: PreviewKeychain()) },
+        codex: CodexMonitor(read: {
+            CodexUsage(
+                windows: [
+                    .init(usedPercent: 12, windowMinutes: 300, resetsAt: Date().addingTimeInterval(3 * 3600)),
+                    .init(usedPercent: 21, windowMinutes: 10080, resetsAt: Date().addingTimeInterval(4 * 86400))
+                ],
+                planType: "team",
+                observedAt: Date().addingTimeInterval(-25 * 60)
+            )
+        })
     )
     return PopoverView(store: store)
         .task { store.start(); await store.refreshAll() }

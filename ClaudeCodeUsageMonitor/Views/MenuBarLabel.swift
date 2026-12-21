@@ -4,6 +4,7 @@ struct MenuBarLabel: View {
     let store: AccountsStore
 
     @AppStorage("showOpus") private var showOpus: Bool = true
+    @AppStorage(MenuBarFormatting.showCodexKey) private var showCodex: Bool = true
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.displayScale) private var displayScale
 
@@ -38,6 +39,12 @@ struct MenuBarLabel: View {
                     Text(segmentText(for: monitor))
                 }
             }
+            if let codex = visibleCodex {
+                HStack(spacing: 4) {
+                    dot(MenuBarFormatting.codexDotColor(codex))
+                    Text(MenuBarFormatting.codexSegment(codex))
+                }
+            }
         }
         .font(.system(size: 13).monospacedDigit())
         .foregroundStyle(colorScheme == .dark ? Color.white : Color.black)
@@ -55,13 +62,33 @@ struct MenuBarLabel: View {
         return store.monitors.count > 1 ? "\(monitor.account.shortName) \(values)" : values
     }
 
+    /// Werte zum Zeitpunkt des Renderns. Ein Fensterreset ohne neuen Codex-Turn
+    /// erscheint spätestens mit dem nächsten Refresh-Takt.
+    private var visibleCodex: CodexUsage? {
+        guard showCodex else { return nil }
+        return store.codex.usage?.current(at: Date())
+    }
+
     private var accessibilityText: String {
-        store.monitors.map(segmentText(for:)).joined(separator: ", ")
+        var parts = store.monitors.map(segmentText(for:))
+        if let codex = visibleCodex { parts.append(MenuBarFormatting.codexSegment(codex)) }
+        return parts.joined(separator: ", ")
     }
 }
 
 /// Reine Formatierungslogik der Menüleiste (testbar ohne View).
 enum MenuBarFormatting {
+    static let showCodexKey = "showCodexInMenuBar"
+
+    /// `CX 3%` bzw. `CX 12% · 21%` (5 Stunden, Woche).
+    static func codexSegment(_ usage: CodexUsage) -> String {
+        "CX " + usage.windows.map { format($0.usedPercent) }.joined(separator: " · ")
+    }
+
+    static func codexDotColor(_ usage: CodexUsage) -> Color {
+        UsageColor.color(for: usage.windows.map(\.usedPercent).max() ?? 0)
+    }
+
     static func percentString(limits: UsageLimits?, showOpus: Bool) -> String {
         guard let limits else {
             return showOpus ? "--% · --% · --%" : "--% · --%"

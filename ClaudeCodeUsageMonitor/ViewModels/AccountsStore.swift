@@ -16,6 +16,8 @@ struct AccountMonitor: Identifiable {
 @Observable
 final class AccountsStore {
     private(set) var monitors: [AccountMonitor] = []
+    /// Codex-Kontingent, unabhängig von den Claude-Accounts.
+    let codex: CodexMonitor
 
     private nonisolated let discover: @Sendable () -> [ClaudeAccount]
     private nonisolated let makeViewModel: @Sendable (ClaudeAccount) -> UsageViewModel
@@ -23,16 +25,19 @@ final class AccountsStore {
 
     nonisolated init(
         discover: @escaping @Sendable () -> [ClaudeAccount],
-        makeViewModel: @escaping @Sendable (ClaudeAccount) -> UsageViewModel
+        makeViewModel: @escaping @Sendable (ClaudeAccount) -> UsageViewModel,
+        codex: CodexMonitor = CodexMonitor(read: { nil })
     ) {
         self.discover = discover
         self.makeViewModel = makeViewModel
+        self.codex = codex
     }
 
     func start() {
         guard !isStarted else { return }
         isStarted = true
         rediscover()
+        codex.start()
     }
 
     /// Erkennt Accounts neu. Bestehende ViewModels (gleicher Keychain-Service)
@@ -61,6 +66,8 @@ final class AccountsStore {
     func refreshAll() async {
         rediscover()
         await withTaskGroup(of: Void.self) { group in
+            let codex = self.codex
+            group.addTask { await codex.refreshNow() }
             for monitor in monitors {
                 let vm = monitor.viewModel
                 group.addTask { await vm.refreshNow() }
@@ -103,7 +110,8 @@ extension AccountsStore {
                     api: UsageAPIService(),
                     keychain: KeychainService(serviceName: account.keychainService)
                 )
-            }
+            },
+            codex: .live()
         )
     }
 }

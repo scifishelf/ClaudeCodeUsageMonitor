@@ -5,12 +5,13 @@ import ServiceManagement
 /// Minimal: drei Toggles + Info + Versionsanzeige.
 struct SettingsView: View {
     @AppStorage("showOpus") private var showOpus: Bool = true
+    @AppStorage(MenuBarFormatting.showCodexKey) private var showCodex: Bool = true
     @AppStorage(AppDelegate.showInDockKey) private var showInDock: Bool = false
     @State private var launchAtLoginEnabled: Bool = false
     @State private var launchAtLoginError: String? = nil
     @Environment(\.dismiss) private var dismiss
 
-    private static let infoText = "This app reads usage data from an unofficial Claude Code API endpoint. The endpoint is undocumented and may change at any time."
+    private static let infoText = "This app reads usage data from an unofficial Claude Code API endpoint. The endpoint is undocumented and may change at any time. Codex limits are read from the local Codex session logs and are as current as the last Codex turn."
 
     private static let repoURL = URL(string: "https://github.com/scifishelf/ClaudeCodeUsageMonitor")!
 
@@ -32,6 +33,8 @@ struct SettingsView: View {
                 }
 
                 Toggle("Show Opus weekly limit", isOn: $showOpus)
+
+                Toggle("Show Codex in menu bar", isOn: $showCodex)
 
                 Toggle("Show in Dock", isOn: $showInDock)
                     .onChange(of: showInDock) { _, newValue in
