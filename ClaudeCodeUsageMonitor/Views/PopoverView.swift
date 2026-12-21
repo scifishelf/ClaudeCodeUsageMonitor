@@ -45,7 +45,8 @@ struct PopoverView: View {
 
     private var header: some View {
         HStack {
-            Text("Claude Code Usage")
+            // Mit Codex daneben trägt „Claude Code" nicht mehr für das ganze Popover.
+            Text(store.codex.usage == nil ? "Claude Code Usage" : "AI Usage")
                 .font(.headline)
             Spacer()
             Button {
